@@ -45,6 +45,8 @@ CloseApplications=yes
 CloseApplicationsFilter=*.exe
 RestartApplications=no
 UninstallDisplayName=Local Database Manager
+UninstallDisplayIcon={app}\db-manager-desktop.exe
+SetupIconFile=icon.ico
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputBaseFilename}
 

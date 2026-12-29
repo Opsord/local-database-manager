@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <clipPath id="dbm-dial-clip">
+      <circle cx="43" cy="21" r="9.25" />
+    </clipPath>
+  </defs>
+
+  <!-- Rounded hardware-signal badge -->
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#f59e0b" />
+  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="13.25" stroke="#14110f" stroke-opacity="0.18" stroke-width="1.5" />
+
+  <!-- Geometric 3-tier database cylinder (3 equal tiers of 9.6u) -->
+  <path
+    d="M12 19.2 V48 A16 4.6 0 0 0 44 48 V19.2 Z"
+    fill="#ffffff"
+    stroke="#14110f"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+  <ellipse cx="28" cy="19.2" rx="16" ry="4.6" fill="#fffbeb" stroke="#14110f" stroke-width="2.5" />
+
+  <!-- Equal-height cylinder tier dividers -->
+  <path d="M12 28.8 A16 4.6 0 0 0 44 28.8" stroke="#14110f" stroke-width="2.25" />
+  <path d="M12 38.4 A16 4.6 0 0 0 44 38.4" stroke="#14110f" stroke-width="2.25" />
+
+  <!-- Concentric rack LED column + curved status slots (centered in each tier) -->
+  <circle cx="18" cy="27.59" r="1.65" fill="#d97706" />
+  <path d="M23.5 28.41 A16 4.6 0 0 0 29 28.59" stroke="#292524" stroke-width="3" stroke-linecap="round" />
+
+  <circle cx="18" cy="37.19" r="1.65" fill="#d97706" />
+  <path d="M23.5 38.01 A16 4.6 0 0 0 38 37.19" stroke="#292524" stroke-width="3" stroke-linecap="round" />
+
+  <circle cx="18" cy="46.79" r="1.65" fill="#d97706" />
+  <path d="M23.5 47.61 A16 4.6 0 0 0 38 46.79" stroke="#14110f" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Runtime control dial (mirrors ArchEv top-right instrument) -->
+  <circle cx="43" cy="21" r="10.5" fill="#fffbeb" />
+  <g clip-path="url(#dbm-dial-clip)">
+    <path d="M33 21 H53 M43 11 V31" stroke="#b45309" stroke-opacity="0.2" stroke-width="1" />
+    <path
+      d="M40.25 16.25 L48.5 21 L40.25 25.75 Z"
+      fill="#f59e0b"
+      stroke="#14110f"
+      stroke-width="1.7"
+      stroke-linejoin="round"
+    />
+  </g>
+  <circle cx="43" cy="21" r="10.5" stroke="#14110f" stroke-width="3" />
+</svg>

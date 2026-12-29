@@ -39,22 +39,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ commands, onClos
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 bg-black/55"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-black/60 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-md border shadow-2xl overflow-hidden"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-active)',
-        }}
+        className="w-full max-w-lg rounded-lg border border-border-strong bg-surface shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          className="px-3 py-2.5 border-b flex items-center gap-2"
-          style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
-        >
-          <Command className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+        <div className="px-3.5 py-2.5 border-b border-border-subtle bg-panel flex items-center gap-2.5">
+          <Command className="w-4 h-4 shrink-0 text-accent" />
           <input
             type="text"
             autoFocus
@@ -78,22 +71,20 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ commands, onClos
               }
             }}
             placeholder="Type a command or instance name..."
-            className="w-full bg-transparent outline-none text-[13px]"
-            style={{ color: 'var(--text-primary)' }}
+            className="w-full bg-transparent outline-none text-[13px] text-ink-primary placeholder:text-ink-muted"
           />
           <button
             type="button"
             onClick={onClose}
-            className="p-0.5 rounded hover:opacity-80"
-            style={{ color: 'var(--text-muted)' }}
+            className="p-1 rounded-md text-ink-muted hover:text-ink-primary hover:bg-hover transition-colors"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
         <div className="max-h-72 overflow-y-auto py-1">
           {filtered.length === 0 ? (
-            <div className="px-4 py-6 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
+            <div className="px-4 py-6 text-center text-[12px] text-ink-muted">
               No matching commands.
             </div>
           ) : (
@@ -105,23 +96,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ commands, onClos
                   type="button"
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => execute(cmd)}
-                  className="w-full px-3 py-2 flex items-center justify-between text-left transition-colors"
-                  style={{
-                    backgroundColor: active ? 'var(--bg-selected)' : 'transparent',
-                  }}
+                  className={`w-full px-3 py-2 flex items-center justify-between gap-2 text-left border-l-2 transition-colors ${
+                    active
+                      ? 'bg-selected border-l-accent'
+                      : 'bg-transparent border-l-transparent hover:bg-hover'
+                  }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span
-                      className="text-[10.5px] font-mono uppercase px-1.5 py-0.5 rounded border shrink-0"
-                      style={{
-                        backgroundColor: 'var(--bg-app)',
-                        borderColor: 'var(--border-subtle)',
-                        color: 'var(--text-muted)',
-                      }}
-                    >
+                    <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-app border border-border-subtle text-ink-muted shrink-0">
                       {cmd.category}
                     </span>
-                    <span className="text-[12.5px] truncate" style={{ color: 'var(--text-primary)' }}>
+                    <span className="text-[12.5px] text-ink-primary truncate">
                       {cmd.label}
                     </span>
                   </div>

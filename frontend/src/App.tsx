@@ -45,13 +45,13 @@ const THEME_STORAGE_KEY = 'dbm-desktop-theme';
 function loadSavedTheme(): ThemeId {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'night-owl' || saved === 'zed-dark') {
+    if (saved === 'paper-rack' || saved === 'obsidian-rack') {
       return saved;
     }
   } catch {
     // ignore storage errors
   }
-  return 'zed-dark';
+  return 'obsidian-rack';
 }
 
 export default function App() {
@@ -104,6 +104,7 @@ export default function App() {
   // Sync theme attribute to <html>
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme === 'paper-rack' ? 'light' : 'dark';
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -703,16 +704,16 @@ export default function App() {
         },
       },
       {
-        id: 'theme-zed',
-        label: 'Theme: Switch to Zed Dark',
+        id: 'theme-obsidian',
+        label: 'Theme: Switch to Obsidian Rack (Dark)',
         category: 'Theme',
-        run: () => setTheme('zed-dark'),
+        run: () => setTheme('obsidian-rack'),
       },
       {
-        id: 'theme-night-owl',
-        label: 'Theme: Switch to Night Owl (TUI Classic)',
+        id: 'theme-paper',
+        label: 'Theme: Switch to Paper Rack (Light)',
         category: 'Theme',
-        run: () => setTheme('night-owl'),
+        run: () => setTheme('paper-rack'),
       },
       {
         id: 'help',
@@ -1077,10 +1078,7 @@ export default function App() {
   ]);
 
   return (
-    <div
-      className="h-screen w-screen flex flex-col overflow-hidden"
-      style={{ backgroundColor: 'var(--bg-app)', color: 'var(--text-primary)' }}
-    >
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-app text-ink-primary">
       <TitleBar
         selectedInstance={selectedInstance}
         engines={engines}
@@ -1095,7 +1093,7 @@ export default function App() {
           }
         }}
         onToggleTheme={() =>
-          setTheme((prev) => (prev === 'zed-dark' ? 'night-owl' : 'zed-dark'))
+          setTheme((prev) => (prev === 'obsidian-rack' ? 'paper-rack' : 'obsidian-rack'))
         }
         onOpenEngineDock={() =>
           setDockMode((curr) => (curr === 'engines' ? 'none' : 'engines'))
@@ -1133,14 +1131,13 @@ export default function App() {
           onToggleInstance={handleToggleInstance}
         />
 
-        {/* Resizable Zed splitter */}
+        {/* Resizable hairline splitter */}
         <div
           onMouseDown={() => {
             resizingRef.current = true;
           }}
           title="Drag to resize sidebar"
-          className="w-1 shrink-0 cursor-col-resize hover:bg-[var(--border-active)] transition-colors"
-          style={{ backgroundColor: 'transparent' }}
+          className="w-1 shrink-0 cursor-col-resize bg-transparent hover:bg-accent/70 transition-colors"
         />
 
         {/* Right Workspace Column: Inspector + Optional Bottom Dock */}
@@ -1233,28 +1230,28 @@ export default function App() {
         </main>
       </div>
 
-      {/* Zed-style Bottom Status Bar */}
-      <footer
-        className="h-6 shrink-0 px-3 border-t flex items-center justify-between gap-3 text-[11px] select-none"
-        style={{
-          backgroundColor: 'var(--bg-panel)',
-          borderColor: 'var(--border-subtle)',
-        }}
-      >
+      {/* Precision Bottom Status Bar */}
+      <footer className="h-7 shrink-0 px-3 border-t border-border-subtle bg-panel flex items-center justify-between gap-3 text-[11px] select-none">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <span className="font-semibold shrink-0" style={{ color: 'var(--text-muted)' }}>
-            Status:
-          </span>
+          <span
+            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+              statusIsErr
+                ? 'bg-status-stopped'
+                : statusMsg === 'Ready.'
+                  ? 'bg-status-ready'
+                  : 'bg-accent'
+            }`}
+            aria-hidden="true"
+          />
           <span
             title={statusIsErr ? statusMsg : undefined}
-            className={`truncate font-medium ${statusIsErr ? 'select-text cursor-text' : ''}`}
-            style={{
-              color: statusIsErr
-                ? 'var(--status-stopped)'
+            className={`truncate font-mono text-[11px] ${
+              statusIsErr
+                ? 'select-text cursor-text text-status-stopped font-medium'
                 : statusMsg === 'Ready.'
-                  ? 'var(--status-ready)'
-                  : 'var(--accent-primary)',
-            }}
+                  ? 'text-ink-muted'
+                  : 'text-ink-primary'
+            }`}
           >
             {busyAction ? `${busyAction}… ` : ''}
             {statusMsg}
@@ -1265,12 +1262,11 @@ export default function App() {
                 type="button"
                 onClick={handleCopyStatusError}
                 title="Copy error to clipboard"
-                className="flex items-center gap-1 px-1.5 py-0 rounded text-[10px] leading-4 border hover:brightness-110 transition-colors"
-                style={{
-                  backgroundColor: 'var(--bg-elevated)',
-                  borderColor: errorCopied ? 'var(--status-ready)' : 'var(--status-stopped)',
-                  color: errorCopied ? 'var(--status-ready)' : 'var(--status-stopped)',
-                }}
+                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
+                  errorCopied
+                    ? 'bg-status-ready-soft border-status-ready text-status-ready'
+                    : 'bg-elevated border-status-stopped/50 text-status-stopped hover:border-status-stopped'
+                }`}
               >
                 {errorCopied ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
                 <span>{errorCopied ? 'Copied' : 'Copy'}</span>
@@ -1279,8 +1275,8 @@ export default function App() {
                 type="button"
                 onClick={dismissStatusError}
                 title="Dismiss error [Esc]"
-                className="p-0.5 rounded hover:brightness-110"
-                style={{ color: 'var(--text-muted)' }}
+                aria-label="Dismiss error"
+                className="p-0.5 rounded text-ink-muted hover:text-ink-primary hover:bg-elevated transition-colors"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -1288,32 +1284,26 @@ export default function App() {
           )}
         </div>
 
-        <div
-          className="hidden md:flex items-center gap-3 shrink-0"
-          style={{ color: 'var(--text-muted)' }}
-        >
-          <span>
-            <span className="kbd">↑/↓</span> Nav
+        <div className="hidden md:flex items-center gap-3 shrink-0 text-ink-muted text-[10.5px]">
+          <span className="inline-flex items-center gap-1">
+            <span className="kbd">↑↓</span> Nav
           </span>
-          <span>
+          <span className="inline-flex items-center gap-1">
             <span className="kbd">Space</span> Toggle
           </span>
-          <span>
-            <span className="kbd">/</span> Search
+          <span className="inline-flex items-center gap-1">
+            <span className="kbd">/</span> Filter
           </span>
-          <span>
+          <span className="inline-flex items-center gap-1">
             <span className="kbd">l</span> Logs
           </span>
-          <span>
+          <span className="inline-flex items-center gap-1">
             <span className="kbd">n</span> New
           </span>
-          <span>
+          <span className="inline-flex items-center gap-1">
             <span className="kbd">e</span> Engines
           </span>
-          <span>
-            <span className="kbd">Ctrl+K</span> Palette
-          </span>
-          <span>
+          <span className="inline-flex items-center gap-1">
             <span className="kbd">?</span> Help
           </span>
         </div>

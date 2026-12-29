@@ -12,6 +12,9 @@ import (
 //go:embed engines instances/.env.template config.yml
 var embeddedAssets embed.FS
 
+//go:embed build/appicon.png
+var AppIcon []byte
+
 // EnsureWorkspace initializes targetDir with the embedded engines, config.yml,
 // and instances/.env.template if they do not already exist. Existing files
 // are never overwritten so user customizations are preserved.

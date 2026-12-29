@@ -101,23 +101,28 @@ export const ConfirmBanner: React.FC<ConfirmBannerProps> = ({
   onDismiss,
 }) => {
   const { title, detail, danger, cancelLabel, confirmLabel } = describeConfirm(confirm);
-  const accent = danger ? 'var(--status-stopped)' : 'var(--status-starting)';
 
   return (
     <div
-      className="px-4 py-2.5 border-t flex flex-wrap items-center justify-between gap-3 shrink-0"
-      style={{
-        backgroundColor: 'var(--bg-elevated)',
-        borderColor: accent,
-      }}
+      className={`px-4 py-3 border-t-2 bg-elevated flex flex-wrap items-center justify-between gap-3 shrink-0 ${
+        danger ? 'border-status-stopped' : 'border-accent'
+      }`}
     >
       <div className="flex items-start gap-2.5 min-w-0">
-        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: accent }} />
+        <span
+          className={`p-1.5 rounded-md shrink-0 mt-0.5 ${
+            danger
+              ? 'bg-status-stopped-soft text-status-stopped'
+              : 'bg-accent-soft text-accent'
+          }`}
+        >
+          <AlertTriangle className="w-3.5 h-3.5" />
+        </span>
         <div className="min-w-0">
-          <div className="text-[12.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+          <div className="text-[12.5px] font-semibold text-ink-primary">
             {title}
           </div>
-          <div className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <div className="text-[11.5px] text-ink-secondary">
             {detail}
           </div>
         </div>
@@ -129,12 +134,7 @@ export const ConfirmBanner: React.FC<ConfirmBannerProps> = ({
             type="button"
             disabled={busy}
             onClick={onDismiss}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded text-[11.5px] border hover:brightness-110 disabled:opacity-50"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-muted)',
-            }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-medium bg-surface border border-border-subtle text-ink-muted hover:text-ink-primary hover:border-border-strong disabled:opacity-50 transition-colors"
           >
             <span>Dismiss</span>
             <span className="kbd">Esc</span>
@@ -144,12 +144,7 @@ export const ConfirmBanner: React.FC<ConfirmBannerProps> = ({
           type="button"
           disabled={busy}
           onClick={onCancel}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded text-[11.5px] border hover:brightness-110 disabled:opacity-50"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--text-secondary)',
-          }}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-medium bg-surface border border-border-subtle text-ink-secondary hover:text-ink-primary hover:border-border-strong disabled:opacity-50 transition-colors"
         >
           <span>{cancelLabel}</span>
           <span className="kbd">n</span>
@@ -158,12 +153,11 @@ export const ConfirmBanner: React.FC<ConfirmBannerProps> = ({
           type="button"
           disabled={busy}
           onClick={onConfirm}
-          className="flex items-center gap-1.5 px-3 py-1 rounded text-[11.5px] font-semibold border hover:brightness-110 disabled:opacity-50"
-          style={{
-            backgroundColor: danger ? 'rgba(224, 108, 117, 0.18)' : 'rgba(229, 192, 123, 0.18)',
-            borderColor: accent,
-            color: accent,
-          }}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11.5px] font-semibold border disabled:opacity-50 transition-colors ${
+            danger
+              ? 'bg-status-stopped-soft border-status-stopped/50 text-status-stopped hover:bg-status-stopped hover:text-white'
+              : 'bg-accent border-accent text-accent-ink hover:bg-accent-hover'
+          }`}
         >
           <span>{busy ? 'Working…' : confirmLabel}</span>
           <span className="kbd">y</span>

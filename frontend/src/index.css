@@ -3,50 +3,100 @@
 @tailwind utilities;
 
 :root,
-[data-theme='zed-dark'] {
-  --bg-app: #181a1f;
-  --bg-surface: #1e222a;
-  --bg-panel: #21252b;
-  --bg-elevated: #282c34;
-  --bg-selected: #2c313c;
-  --bg-hover: #252932;
-  --border-subtle: #2e3440;
-  --border-active: #528bff;
-  --text-primary: #dcdfe4;
-  --text-secondary: #abb2bf;
-  --text-muted: #7f848e;
-  --accent-primary: #61afef;
-  --accent-secondary: #c678dd;
-  --accent-teal: #56b6c2;
-  --status-ready: #98c379;
-  --status-starting: #e5c07b;
-  --status-stopped: #e06c75;
-  --status-unknown: #7f848e;
-  --badge-bg: rgba(97, 175, 239, 0.12);
-  --copied-bg: rgba(86, 182, 194, 0.22);
+[data-theme='obsidian-rack'] {
+  color-scheme: dark;
+  --c-bg-app: 13 14 16;
+  --c-bg-surface: 19 20 23;
+  --c-bg-panel: 23 25 29;
+  --c-bg-elevated: 30 32 38;
+  --c-bg-selected: 34 36 43;
+  --c-bg-hover: 26 28 33;
+  --c-border-subtle: 37 39 46;
+  --c-border-strong: 50 53 63;
+  --c-border-active: 245 158 11;
+  --c-text-primary: 243 244 246;
+  --c-text-secondary: 161 161 170;
+  --c-text-muted: 113 113 122;
+  --c-accent-primary: 245 158 11;
+  --c-accent-hover: 251 191 36;
+  --c-accent-ink: 20 17 15;
+  --c-status-ready: 16 185 129;
+  --c-status-starting: 245 158 11;
+  --c-status-stopped: 244 63 94;
+  --c-status-unknown: 113 113 122;
+
+  --bg-app: rgb(var(--c-bg-app));
+  --bg-surface: rgb(var(--c-bg-surface));
+  --bg-panel: rgb(var(--c-bg-panel));
+  --bg-elevated: rgb(var(--c-bg-elevated));
+  --bg-selected: rgb(var(--c-bg-selected));
+  --bg-hover: rgb(var(--c-bg-hover));
+  --border-subtle: rgb(var(--c-border-subtle));
+  --border-strong: rgb(var(--c-border-strong));
+  --border-active: rgb(var(--c-border-active));
+  --text-primary: rgb(var(--c-text-primary));
+  --text-secondary: rgb(var(--c-text-secondary));
+  --text-muted: rgb(var(--c-text-muted));
+  --accent-primary: rgb(var(--c-accent-primary));
+  --accent-hover: rgb(var(--c-accent-hover));
+  --accent-ink: rgb(var(--c-accent-ink));
+  --accent-soft: rgb(var(--c-accent-primary) / 0.14);
+  --status-ready: rgb(var(--c-status-ready));
+  --status-ready-soft: rgb(var(--c-status-ready) / 0.14);
+  --status-starting: rgb(var(--c-status-starting));
+  --status-starting-soft: rgb(var(--c-status-starting) / 0.14);
+  --status-stopped: rgb(var(--c-status-stopped));
+  --status-stopped-soft: rgb(var(--c-status-stopped) / 0.14);
+  --status-unknown: rgb(var(--c-status-unknown));
+  --copied-bg: rgb(var(--c-status-ready) / 0.16);
 }
 
-[data-theme='night-owl'] {
-  --bg-app: #011627;
-  --bg-surface: #0b253a;
-  --bg-panel: #0d2137;
-  --bg-elevated: #122d46;
-  --bg-selected: #1d3b53;
-  --bg-hover: #153149;
-  --border-subtle: #1d3b53;
-  --border-active: #82aaff;
-  --text-primary: #d6deeb;
-  --text-secondary: #b5c6d8;
-  --text-muted: #5f7e97;
-  --accent-primary: #82aaff;
-  --accent-secondary: #c792ea;
-  --accent-teal: #7fdbca;
-  --status-ready: #addb67;
-  --status-starting: #ecc48d;
-  --status-stopped: #ef5350;
-  --status-unknown: #5f7e97;
-  --badge-bg: rgba(130, 170, 255, 0.14);
-  --copied-bg: rgba(127, 219, 202, 0.22);
+[data-theme='paper-rack'] {
+  color-scheme: light;
+  --c-bg-app: 247 246 243;
+  --c-bg-surface: 255 255 255;
+  --c-bg-panel: 240 238 233;
+  --c-bg-elevated: 232 229 221;
+  --c-bg-selected: 236 233 225;
+  --c-bg-hover: 242 240 235;
+  --c-border-subtle: 226 222 214;
+  --c-border-strong: 207 201 190;
+  --c-border-active: 217 119 6;
+  --c-text-primary: 20 17 15;
+  --c-text-secondary: 68 64 60;
+  --c-text-muted: 120 113 108;
+  --c-accent-primary: 217 119 6;
+  --c-accent-hover: 180 83 9;
+  --c-accent-ink: 255 255 255;
+  --c-status-ready: 5 150 105;
+  --c-status-starting: 217 119 6;
+  --c-status-stopped: 225 29 72;
+  --c-status-unknown: 120 113 108;
+
+  --bg-app: rgb(var(--c-bg-app));
+  --bg-surface: rgb(var(--c-bg-surface));
+  --bg-panel: rgb(var(--c-bg-panel));
+  --bg-elevated: rgb(var(--c-bg-elevated));
+  --bg-selected: rgb(var(--c-bg-selected));
+  --bg-hover: rgb(var(--c-bg-hover));
+  --border-subtle: rgb(var(--c-border-subtle));
+  --border-strong: rgb(var(--c-border-strong));
+  --border-active: rgb(var(--c-border-active));
+  --text-primary: rgb(var(--c-text-primary));
+  --text-secondary: rgb(var(--c-text-secondary));
+  --text-muted: rgb(var(--c-text-muted));
+  --accent-primary: rgb(var(--c-accent-primary));
+  --accent-hover: rgb(var(--c-accent-hover));
+  --accent-ink: rgb(var(--c-accent-ink));
+  --accent-soft: rgb(var(--c-accent-primary) / 0.12);
+  --status-ready: rgb(var(--c-status-ready));
+  --status-ready-soft: rgb(var(--c-status-ready) / 0.11);
+  --status-starting: rgb(var(--c-status-starting));
+  --status-starting-soft: rgb(var(--c-status-starting) / 0.12);
+  --status-stopped: rgb(var(--c-status-stopped));
+  --status-stopped-soft: rgb(var(--c-status-stopped) / 0.1);
+  --status-unknown: rgb(var(--c-status-unknown));
+  --copied-bg: rgb(var(--c-status-ready) / 0.12);
 }
 
 * {
@@ -60,14 +110,20 @@ body,
   margin: 0;
   background-color: var(--bg-app);
   color: var(--text-primary);
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 13px;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
-/* Zed-style ultra-clean scrollbars */
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+/* Precision hairline scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -75,7 +131,7 @@ body,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
+  background: var(--border-strong);
   border-radius: 9999px;
 }
 
@@ -88,11 +144,16 @@ body,
   align-items: center;
   justify-content: center;
   padding: 1px 5px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 10.5px;
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  font-weight: 500;
   line-height: 1.3;
-  color: var(--accent-primary);
-  background: var(--bg-elevated);
+  color: var(--text-muted);
+  background: var(--bg-app);
   border: 1px solid var(--border-subtle);
-  border-radius: 3px;
+  border-radius: 4px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

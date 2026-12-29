@@ -2,8 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/dbm-icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Local Database Manager</title>
+    <title>DBM — Local Database Manager</title>
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('dbm-desktop-theme');
+          var theme = saved === 'paper-rack' ? 'paper-rack' : 'obsidian-rack';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme === 'paper-rack' ? 'light' : 'dark';
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="overflow-hidden select-none antialiased">
     <div id="root"></div>

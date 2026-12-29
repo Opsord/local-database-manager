@@ -10,14 +10,30 @@ interface EngineDockProps {
   onClose: () => void;
 }
 
-function healthStyle(health: EngineHealth): { label: string; color: string } {
+function healthDisplay(health: EngineHealth): {
+  label: string;
+  dotClass: string;
+  textClass: string;
+} {
   switch (health) {
     case 'ONLINE':
-      return { label: 'ONLINE', color: 'var(--status-ready)' };
+      return {
+        label: 'ONLINE',
+        dotClass: 'bg-status-ready',
+        textClass: 'text-status-ready',
+      };
     case 'OFFLINE':
-      return { label: 'OFFLINE', color: 'var(--status-stopped)' };
+      return {
+        label: 'OFFLINE',
+        dotClass: 'bg-status-stopped',
+        textClass: 'text-status-stopped',
+      };
     default:
-      return { label: 'NOT INSTALLED', color: 'var(--status-unknown)' };
+      return {
+        label: 'NOT INSTALLED',
+        dotClass: 'bg-status-unknown/60',
+        textClass: 'text-ink-muted',
+      };
   }
 }
 
@@ -34,53 +50,36 @@ export const EngineDock: React.FC<EngineDockProps> = ({
   ];
 
   return (
-    <section
-      className="shrink-0 border-t"
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-active)',
-      }}
-    >
-      <div
-        className="px-4 py-2 border-b flex items-center justify-between"
-        style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
-      >
-        <span className="text-[12px] font-semibold" style={{ color: 'var(--accent-secondary)' }}>
+    <section className="shrink-0 border-t border-accent/60 bg-surface">
+      <div className="px-4 py-2 border-b border-border-subtle bg-panel flex items-center justify-between">
+        <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-accent">
           Container Engines
         </span>
         <button
           type="button"
           onClick={onClose}
           title="Close [Esc]"
-          className="p-1 rounded border hover:brightness-110"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--text-secondary)',
-          }}
+          className="p-1 rounded-md text-ink-muted hover:text-ink-primary hover:bg-hover transition-colors"
         >
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="p-3.5 grid grid-cols-1 md:grid-cols-2 gap-3">
         {rows.map((row) => {
-          const st = healthStyle(row.health);
+          const st = healthDisplay(row.health);
           return (
             <div
               key={row.runtime}
-              className="flex items-center justify-between px-3 py-2.5 rounded border"
-              style={{
-                backgroundColor: 'var(--bg-app)',
-                borderColor: 'var(--border-subtle)',
-              }}
+              className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-app border border-border-subtle"
             >
-              <div>
-                <div className="text-[12.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <div className="space-y-0.5">
+                <div className="text-[13px] font-semibold text-ink-primary">
                   {row.name}
                 </div>
-                <div className="text-[11px] font-mono" style={{ color: st.color }}>
-                  ● {st.label}
+                <div className={`inline-flex items-center gap-1.5 text-[11px] font-mono ${st.textClass}`}>
+                  <span className={`w-2 h-2 rounded-full ${st.dotClass}`} />
+                  <span>{st.label}</span>
                 </div>
               </div>
 
@@ -89,12 +88,7 @@ export const EngineDock: React.FC<EngineDockProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={() => onStartEngine(row.runtime)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded text-[11.5px] font-medium border hover:brightness-110 disabled:opacity-50"
-                  style={{
-                    backgroundColor: 'rgba(152, 195, 121, 0.15)',
-                    borderColor: 'var(--status-ready)',
-                    color: 'var(--status-ready)',
-                  }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold bg-status-ready-soft border border-status-ready/40 text-status-ready hover:bg-status-ready hover:text-white disabled:opacity-50 transition-colors"
                 >
                   <Power className="w-3.5 h-3.5" />
                   <span>Start {row.name}</span>
@@ -106,12 +100,7 @@ export const EngineDock: React.FC<EngineDockProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={() => onRequestStopEngine(row.runtime)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded text-[11.5px] font-medium border hover:brightness-110 disabled:opacity-50"
-                  style={{
-                    backgroundColor: 'rgba(224, 108, 117, 0.14)',
-                    borderColor: 'var(--status-stopped)',
-                    color: 'var(--status-stopped)',
-                  }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold bg-status-stopped-soft border border-status-stopped/40 text-status-stopped hover:bg-status-stopped hover:text-white disabled:opacity-50 transition-colors"
                 >
                   <Square className="w-3 h-3" />
                   <span>Stop {row.name}</span>
@@ -119,7 +108,7 @@ export const EngineDock: React.FC<EngineDockProps> = ({
               )}
 
               {row.health === 'NOT_INSTALLED' && (
-                <span className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                <span className="text-[11px] font-mono text-ink-muted">
                   Not found in PATH
                 </span>
               )}

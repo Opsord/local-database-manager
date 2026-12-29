@@ -18,16 +18,29 @@ interface SidebarProps {
   onToggleInstance: (inst: InstanceDTO) => void;
 }
 
-function statusMeta(status: ContainerStatus): { symbol: string; color: string; label: string } {
+function statusDotClass(status: ContainerStatus): string {
   switch (status) {
     case 'READY':
-      return { symbol: '●', color: 'var(--status-ready)', label: 'RUNNING' };
+      return 'bg-status-ready';
     case 'STARTING':
-      return { symbol: '◐', color: 'var(--status-starting)', label: 'STARTING' };
+      return 'bg-status-starting animate-pulse';
     case 'UNKNOWN':
-      return { symbol: '?', color: 'var(--status-unknown)', label: 'UNKNOWN' };
+      return 'bg-status-unknown/50';
     default:
-      return { symbol: '○', color: 'var(--status-stopped)', label: 'STOPPED' };
+      return 'border border-ink-muted/60 bg-transparent';
+  }
+}
+
+function statusLabel(status: ContainerStatus): string {
+  switch (status) {
+    case 'READY':
+      return 'Running';
+    case 'STARTING':
+      return 'Starting';
+    case 'UNKNOWN':
+      return 'Unknown';
+    default:
+      return 'Stopped';
   }
 }
 
@@ -48,57 +61,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   return (
     <aside
-      className="shrink-0 flex flex-col border-r h-full"
-      style={{
-        width: `${width}px`,
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-subtle)',
-      }}
+      className="shrink-0 flex flex-col border-r border-border-subtle bg-surface h-full"
+      style={{ width: `${width}px` }}
     >
       {/* Sidebar header */}
-      <div
-        className="px-3 py-2 flex items-center justify-between border-b"
-        style={{ borderColor: 'var(--border-subtle)' }}
-      >
+      <div className="px-3 py-2.5 flex items-center justify-between border-b border-border-subtle">
         <div className="flex items-center gap-1.5">
-          <span
-            className="text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: 'var(--text-muted)' }}
-          >
+          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
             {isFiltering || filterText
-              ? `Filter (${instances.length}/${totalCount})`
-              : `DB Instances (${totalCount})`}
+              ? `Filtered (${instances.length}/${totalCount})`
+              : 'Instances'}
           </span>
+          {!(isFiltering || filterText) && (
+            <span className="font-mono text-[10.5px] text-ink-muted/80 tabular-nums">
+              {totalCount}
+            </span>
+          )}
         </div>
         <button
           type="button"
           onClick={onNewInstance}
           title="New Database Instance [n]"
-          className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border transition-colors hover:brightness-110"
-          style={{
-            backgroundColor: 'var(--badge-bg)',
-            borderColor: 'var(--border-active)',
-            color: 'var(--accent-primary)',
-          }}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-accent text-accent-ink hover:bg-accent-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-surface"
         >
-          <Plus className="w-3 h-3" />
+          <Plus className="w-3 h-3 stroke-[2.5]" />
           <span>New</span>
         </button>
       </div>
 
       {/* Live Search box */}
-      <div
-        className="px-2.5 py-2 border-b"
-        style={{ borderColor: 'var(--border-subtle)' }}
-      >
+      <div className="px-2.5 py-2 border-b border-border-subtle">
         <div
-          className="flex items-center gap-1.5 px-2 py-1 rounded border"
-          style={{
-            backgroundColor: 'var(--bg-app)',
-            borderColor: isFiltering ? 'var(--border-active)' : 'var(--border-subtle)',
-          }}
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-app border transition-colors ${
+            isFiltering ? 'border-accent' : 'border-border-subtle focus-within:border-accent'
+          }`}
         >
-          <Search className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-muted)' }} />
+          <Search className="w-3.5 h-3.5 shrink-0 text-ink-muted" />
           <input
             ref={filterInputRef}
             type="text"
@@ -116,16 +114,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }
             }}
             placeholder="Filter instances… [/]"
-            className="w-full bg-transparent outline-none text-[12px] font-mono placeholder:opacity-60"
-            style={{ color: 'var(--text-primary)' }}
+            className="w-full bg-transparent outline-none text-[12px] font-mono text-ink-primary placeholder:text-ink-muted/70"
           />
           {filterText && (
             <button
               type="button"
               onClick={onClearFilter}
-              className="p-0.5 rounded hover:opacity-80"
-              style={{ color: 'var(--text-muted)' }}
+              className="p-0.5 rounded text-ink-muted hover:text-ink-primary transition-colors"
               title="Clear filter [Esc]"
+              aria-label="Clear filter"
             >
               <X className="w-3 h-3" />
             </button>
@@ -136,38 +133,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Instances list */}
       <div className="flex-1 overflow-y-auto py-1">
         {instances.length === 0 ? (
-          <div className="px-4 py-8 text-center space-y-2">
+          <div className="px-4 py-10 text-center space-y-2.5">
             {filterText ? (
               <>
-                <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                  No matches found.
-                </p>
+                <p className="text-[12px] text-ink-muted">No matching instances.</p>
                 <button
                   type="button"
                   onClick={onClearFilter}
-                  className="text-[11px] underline"
-                  style={{ color: 'var(--accent-primary)' }}
+                  className="text-[11.5px] font-medium text-accent hover:underline"
                 >
-                  Reset filter [Esc]
+                  Clear filter [Esc]
                 </button>
               </>
             ) : (
               <>
-                <p className="text-[12px]" style={{ color: 'var(--text-secondary)' }}>
-                  No instances configured.
-                </p>
+                <p className="text-[12px] text-ink-secondary">No database instances yet.</p>
                 <button
                   type="button"
                   onClick={onNewInstance}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] border"
-                  style={{
-                    backgroundColor: 'var(--badge-bg)',
-                    borderColor: 'var(--border-active)',
-                    color: 'var(--accent-primary)',
-                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11.5px] font-semibold bg-accent text-accent-ink hover:bg-accent-hover transition-colors"
                 >
-                  <Plus className="w-3 h-3" />
-                  <span>Create instance [n]</span>
+                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span>Create instance</span>
                 </button>
               </>
             )}
@@ -175,9 +162,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ) : (
           instances.map((inst) => {
             const selected = inst.name === selectedName;
-            const meta = statusMeta(inst.status);
-            const engineBadge = inst.engine_type === 'sqlserver' ? 'MSSQL' : 'PG';
-            const runtimeLabel = inst.runtime === 'podman' ? 'Podman' : 'Docker';
+            const isRunning = inst.status === 'READY' || inst.status === 'STARTING';
+            const engineTag = inst.engine_type === 'sqlserver' ? 'MSSQL' : 'PG';
+            const versionPart = inst.version ? ` ${inst.version}` : '';
+            const runtimeLabel = inst.runtime === 'podman' ? 'podman' : 'docker';
+
             return (
               <div
                 key={inst.name}
@@ -188,55 +177,44 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') onSelect(inst);
                 }}
-                title={`${inst.name} (${meta.label}) — Double-click to ${
-                  inst.status === 'READY' || inst.status === 'STARTING' ? 'stop' : 'start'
+                title={`${inst.name} (${statusLabel(inst.status)}) — Double-click to ${
+                  isRunning ? 'stop' : 'start'
                 }`}
-                className="group relative flex items-center justify-between px-3 py-1.5 cursor-pointer border-l-2 transition-colors"
-                style={{
-                  backgroundColor: selected ? 'var(--bg-selected)' : 'transparent',
-                  borderLeftColor: selected ? 'var(--border-active)' : 'transparent',
-                }}
+                className={`group relative flex items-center justify-between gap-2 px-3 py-2 cursor-pointer border-l-2 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent ${
+                  selected
+                    ? 'bg-selected border-l-accent'
+                    : 'border-l-transparent hover:bg-hover'
+                }`}
               >
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className="text-[11px] leading-none shrink-0"
-                    style={{ color: meta.color }}
-                    title={meta.label}
-                  >
-                    {meta.symbol}
-                  </span>
+                    className={`w-2 h-2 rounded-full shrink-0 ${statusDotClass(inst.status)}`}
+                    aria-label={statusLabel(inst.status)}
+                  />
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className="text-[12.5px] font-medium truncate"
-                        style={{
-                          color: selected ? 'var(--text-primary)' : 'var(--text-secondary)',
-                        }}
-                      >
-                        {inst.name}
-                      </span>
-                    </div>
                     <div
-                      className="flex items-center gap-1.5 text-[10.5px] font-mono"
-                      style={{ color: 'var(--text-muted)' }}
+                      className={`text-[12.5px] truncate leading-tight ${
+                        selected
+                          ? 'font-semibold text-ink-primary'
+                          : 'font-medium text-ink-secondary group-hover:text-ink-primary'
+                      }`}
                     >
+                      {inst.name}
+                    </div>
+                    <div className="font-mono text-[10.5px] text-ink-muted mt-0.5 truncate">
+                      <span>{engineTag}{versionPart}</span>
+                      <span className="mx-1.5 opacity-50">·</span>
                       <span>{runtimeLabel}</span>
-                      <span>·</span>
-                      <span style={{ color: 'var(--accent-teal)' }}>{engineBadge}</span>
-                      <span>·</span>
-                      <span>:{inst.port}</span>
                     </div>
                   </div>
                 </div>
+
                 <span
-                  className="text-[10px] font-mono px-1.5 py-0.5 rounded opacity-80 shrink-0"
-                  style={{
-                    backgroundColor: 'var(--bg-app)',
-                    color: meta.color,
-                    border: '1px solid var(--border-subtle)',
-                  }}
+                  className={`font-mono text-[11px] tabular-nums shrink-0 ${
+                    selected ? 'text-ink-primary font-medium' : 'text-ink-muted'
+                  }`}
                 >
-                  {meta.label === 'RUNNING' ? 'UP' : meta.label === 'STARTING' ? 'BOOT' : 'OFF'}
+                  :{inst.port}
                 </span>
               </div>
             );

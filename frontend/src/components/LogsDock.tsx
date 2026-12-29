@@ -49,47 +49,42 @@ export const LogsDock: React.FC<LogsDockProps> = ({
   };
 
   return (
-    <section
-      className="h-[290px] shrink-0 flex flex-col border-t"
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-active)',
-      }}
-    >
+    <section className="h-[290px] shrink-0 flex flex-col border-t border-accent/60 bg-surface">
       {/* Dock Header */}
-      <div
-        className="px-3 py-1.5 border-b flex flex-wrap items-center justify-between gap-2 shrink-0"
-        style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
-      >
-        <div className="flex items-center gap-2.5">
-          <span className="text-[11.5px] font-semibold" style={{ color: 'var(--accent-secondary)' }}>
-            Logs: {instanceName}
-          </span>
+      <div className="px-3.5 py-2 border-b border-border-subtle bg-panel flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-accent shrink-0">
+              Logs
+            </span>
+            <span className="text-ink-muted">/</span>
+            <span className="text-[12px] font-semibold font-mono text-ink-primary truncate">
+              {instanceName}
+            </span>
+          </div>
+
           <button
             type="button"
             onClick={onToggleFollow}
             title="Toggle follow [f / Space]"
-            className="flex items-center gap-1 px-2 py-0.5 rounded text-[10.5px] font-mono font-semibold border"
-            style={{
-              backgroundColor: 'var(--bg-app)',
-              borderColor: following ? 'var(--status-ready)' : 'var(--status-starting)',
-              color: following ? 'var(--status-ready)' : 'var(--status-starting)',
-            }}
+            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10.5px] font-mono font-semibold border transition-colors ${
+              following
+                ? 'bg-status-ready-soft border-status-ready/40 text-status-ready'
+                : 'bg-status-starting-soft border-status-starting/40 text-status-starting'
+            }`}
           >
             {following ? <Play className="w-2.5 h-2.5" /> : <Pause className="w-2.5 h-2.5" />}
-            <span>{following ? '● FOLLOWING' : '⏸ PAUSED'}</span>
+            <span>{following ? 'FOLLOWING' : 'PAUSED'}</span>
           </button>
-          <span className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
+
+          <span className="text-[11px] font-mono text-ink-muted tabular-nums">
             {filterText.trim() ? `${visibleLines.length}/${lines.length} lines` : `${lines.length} lines`}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <div
-            className="flex items-center gap-1 px-2 py-0.5 rounded border"
-            style={{ backgroundColor: 'var(--bg-app)', borderColor: 'var(--border-subtle)' }}
-          >
-            <Search className="w-3 h-3" style={{ color: 'var(--text-muted)' }} />
+          <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-app border border-border-subtle focus-within:border-accent transition-colors">
+            <Search className="w-3 h-3 text-ink-muted shrink-0" />
             <input
               ref={filterInputRef}
               type="text"
@@ -109,15 +104,13 @@ export const LogsDock: React.FC<LogsDockProps> = ({
                 }
               }}
               placeholder="Filter logs… [/]"
-              className="w-40 bg-transparent outline-none text-[11.5px] font-mono"
-              style={{ color: 'var(--text-primary)' }}
+              className="w-40 bg-transparent outline-none text-[11.5px] font-mono text-ink-primary placeholder:text-ink-muted/70"
             />
             {filterText && (
               <button
                 type="button"
                 onClick={() => onFilterChange('')}
-                className="hover:opacity-80"
-                style={{ color: 'var(--text-muted)' }}
+                className="text-ink-muted hover:text-ink-primary transition-colors"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -128,12 +121,7 @@ export const LogsDock: React.FC<LogsDockProps> = ({
             type="button"
             onClick={() => onCopyLines(visibleLines)}
             title="Copy visible log lines [c]"
-            className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] border hover:brightness-110"
-            style={{
-              backgroundColor: 'var(--bg-elevated)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-secondary)',
-            }}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-app border border-border-subtle text-ink-secondary hover:text-ink-primary hover:border-border-strong transition-colors"
           >
             <Copy className="w-3 h-3" />
             <span>Copy</span>
@@ -143,12 +131,7 @@ export const LogsDock: React.FC<LogsDockProps> = ({
             type="button"
             onClick={onClearLines}
             title="Clear log buffer"
-            className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] border hover:brightness-110"
-            style={{
-              backgroundColor: 'var(--bg-elevated)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-secondary)',
-            }}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-app border border-border-subtle text-ink-secondary hover:text-ink-primary hover:border-border-strong transition-colors"
           >
             <Trash2 className="w-3 h-3" />
             <span>Clear</span>
@@ -158,12 +141,7 @@ export const LogsDock: React.FC<LogsDockProps> = ({
             type="button"
             onClick={onClose}
             title="Close logs [Esc]"
-            className="p-1 rounded border hover:brightness-110"
-            style={{
-              backgroundColor: 'var(--bg-elevated)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-secondary)',
-            }}
+            className="p-1 rounded-md text-ink-muted hover:text-ink-primary hover:bg-hover transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -174,16 +152,15 @@ export const LogsDock: React.FC<LogsDockProps> = ({
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto px-3 py-2 font-mono text-[11.5px] leading-relaxed select-text"
-        style={{ backgroundColor: 'var(--bg-app)', color: 'var(--text-secondary)' }}
+        className="flex-1 overflow-y-auto px-3 py-2 bg-app text-ink-secondary font-mono text-[11.5px] leading-relaxed select-text"
       >
         {visibleLines.length === 0 ? (
-          <div className="italic" style={{ color: 'var(--text-muted)' }}>
+          <div className="italic text-ink-muted">
             {filterText.trim() ? '(No matching log lines)' : 'Waiting for log output...'}
           </div>
         ) : (
           visibleLines.map((line, idx) => (
-            <div key={idx} className="whitespace-pre-wrap break-all hover:bg-white/[0.03] px-1 rounded">
+            <div key={idx} className="whitespace-pre-wrap break-all hover:bg-hover px-1.5 rounded">
               {line}
             </div>
           ))

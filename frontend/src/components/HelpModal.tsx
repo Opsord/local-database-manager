@@ -1,5 +1,5 @@
 import React from 'react';
-import { X } from 'lucide-react';
+import { Keyboard, X } from 'lucide-react';
 
 interface HelpModalProps {
   onClose: () => void;
@@ -30,62 +30,53 @@ const SHORTCUTS: Array<[string, string]> = [
 export const HelpModal: React.FC<HelpModalProps> = ({ onClose }) => {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-md border shadow-2xl overflow-hidden"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-active)',
-        }}
+        className="w-full max-w-2xl rounded-lg border border-border-strong bg-surface shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          className="px-4 py-2.5 border-b flex items-center justify-between"
-          style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
-        >
-          <span className="text-[13px] font-semibold" style={{ color: 'var(--accent-secondary)' }}>
-            Keyboard Shortcuts & Guide
-          </span>
+        <div className="px-4 py-2.5 border-b border-border-subtle bg-panel flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Keyboard className="w-4 h-4 text-accent" />
+            <span className="text-[12.5px] font-semibold text-ink-primary">
+              Keyboard Shortcuts &amp; Guide
+            </span>
+          </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded hover:opacity-80"
-            style={{ color: 'var(--text-muted)' }}
+            className="p-1 rounded-md text-ink-muted hover:text-ink-primary hover:bg-hover transition-colors"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
         <div className="p-4 max-h-[75vh] overflow-y-auto space-y-4">
-          <div className="space-y-1.5">
+          <div className="divide-y divide-border-subtle border-y border-border-subtle">
             {SHORTCUTS.map(([keys, desc]) => (
               <div
                 key={keys}
-                className="flex items-center gap-3 py-1 border-b text-[12px]"
-                style={{ borderColor: 'var(--border-subtle)' }}
+                className="flex items-center gap-3 py-1.5 text-[12px]"
               >
-                <span className="w-40 shrink-0 font-mono font-semibold" style={{ color: 'var(--accent-primary)' }}>
+                <span className="w-40 shrink-0 font-mono font-semibold text-accent">
                   {keys}
                 </span>
-                <span style={{ color: 'var(--text-primary)' }}>{desc}</span>
+                <span className="text-ink-primary">{desc}</span>
               </div>
             ))}
           </div>
 
-          <div
-            className="p-3 rounded border space-y-1 text-[12px]"
-            style={{ backgroundColor: 'var(--bg-app)', borderColor: 'var(--border-subtle)' }}
-          >
-            <div className="font-semibold" style={{ color: 'var(--accent-secondary)' }}>
-              Database Drivers & Tools
+          <div className="p-3 rounded-lg bg-app border border-border-subtle space-y-1 text-[12px]">
+            <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-ink-muted">
+              Database Drivers &amp; Tools
             </div>
-            <div style={{ color: 'var(--text-muted)' }}>
-              • Postgres: psql, pgAdmin, DBeaver, Prisma, TypeORM, GORM
+            <div className="text-ink-secondary">
+              • <span className="font-medium text-ink-primary">Postgres:</span> psql, pgAdmin, DBeaver, Prisma, TypeORM, GORM
             </div>
-            <div style={{ color: 'var(--text-muted)' }}>
-              • SQL Server: sqlcmd, SSMS, Azure Data Studio, EF Core
+            <div className="text-ink-secondary">
+              • <span className="font-medium text-ink-primary">SQL Server:</span> sqlcmd, SSMS, Azure Data Studio, EF Core
             </div>
           </div>
 
@@ -93,12 +84,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ onClose }) => {
             <button
               type="button"
               onClick={onClose}
-              className="flex items-center gap-1.5 px-3 py-1 rounded text-[12px] border hover:brightness-110"
-              style={{
-                backgroundColor: 'var(--bg-elevated)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)',
-              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12px] font-medium bg-elevated border border-border-subtle text-ink-primary hover:border-border-strong hover:bg-hover transition-colors"
             >
               <span>Close</span>
               <span className="kbd">Esc</span>

@@ -2,7 +2,7 @@ export type EngineType = 'postgres' | 'sqlserver';
 export type RuntimeType = 'docker' | 'podman';
 export type ContainerStatus = 'READY' | 'STARTING' | 'STOPPED' | 'UNKNOWN';
 export type EngineHealth = 'ONLINE' | 'OFFLINE' | 'NOT_INSTALLED';
-export type ThemeId = 'zed-dark' | 'night-owl';
+export type ThemeId = 'obsidian-rack' | 'paper-rack';
 
 export interface AppMetadata {
   app_version: string;

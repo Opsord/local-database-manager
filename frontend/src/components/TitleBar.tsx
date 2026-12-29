@@ -2,11 +2,10 @@ import React from 'react';
 import {
   ArrowUpCircle,
   Command,
-  Database,
   HelpCircle,
-  Palette,
+  Moon,
   RefreshCw,
-  Server,
+  Sun,
 } from 'lucide-react';
 import type { EngineHealth, EnginesHealthDTO, InstanceDTO, ThemeId, UpdateInfoDTO } from '../types';
 
@@ -26,25 +25,29 @@ interface TitleBarProps {
   onOpenHelp: () => void;
 }
 
-function engineDotColor(health: EngineHealth): string {
+function engineDotClass(health: EngineHealth): string {
   switch (health) {
     case 'ONLINE':
-      return 'var(--status-ready)';
+      return 'bg-status-ready';
     case 'OFFLINE':
-      return 'var(--status-stopped)';
+      return 'bg-status-stopped';
     default:
-      return 'var(--status-unknown)';
+      return 'bg-status-unknown/50';
   }
 }
 
-function engineShortLabel(health: EngineHealth): string {
+function engineTextClass(health: EngineHealth): string {
+  return health === 'ONLINE' ? 'text-ink-primary' : 'text-ink-muted';
+}
+
+function engineTooltipLabel(health: EngineHealth): string {
   switch (health) {
     case 'ONLINE':
-      return 'ONLINE';
+      return 'Online';
     case 'OFFLINE':
-      return 'OFFLINE';
+      return 'Offline';
     default:
-      return 'N/A';
+      return 'Not installed';
   }
 }
 
@@ -63,42 +66,42 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   onOpenPalette,
   onOpenHelp,
 }) => {
+  const isLight = theme === 'paper-rack';
+
   return (
-    <header
-      className="h-9 shrink-0 flex items-center justify-between px-3 border-b select-none"
-      style={{
-        backgroundColor: 'var(--bg-panel)',
-        borderColor: 'var(--border-subtle)',
-      }}
-    >
-      {/* Left: Zed-style workspace breadcrumb */}
+    <header className="h-10 shrink-0 flex items-center justify-between px-3 border-b border-border-subtle bg-panel select-none">
+      {/* Left: Brand mark + workspace breadcrumb */}
       <div className="flex items-center gap-2 min-w-0">
-        <div className="flex items-center gap-1.5 font-medium tracking-tight">
-          <Database className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} />
-          <span className="text-[12.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-            local-database-manager
+        <div className="flex items-center gap-2 shrink-0">
+          <img
+            src="/dbm-icon.svg"
+            alt="DBM"
+            width={20}
+            height={20}
+            className="w-5 h-5 shrink-0"
+          />
+          <span className="text-[13px] font-bold tracking-tight text-ink-primary">
+            DBM
           </span>
-          <span
-            className="text-[10.5px] font-mono px-1.5 py-0.2 rounded border"
-            style={{
-              backgroundColor: 'var(--bg-app)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-muted)',
-            }}
-          >
+          <span className="font-mono text-[10px] text-ink-muted tabular-nums">
             {appVersion}
           </span>
         </div>
-        <span style={{ color: 'var(--text-muted)' }}>›</span>
-        <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+
+        <span className="text-border-strong font-mono text-xs" aria-hidden="true">
+          /
+        </span>
+        <span className="font-mono text-[11.5px] text-ink-muted shrink-0">
           instances
         </span>
+
         {selectedInstance && (
           <>
-            <span style={{ color: 'var(--text-muted)' }}>›</span>
+            <span className="text-border-strong font-mono text-xs" aria-hidden="true">
+              /
+            </span>
             <span
-              className="text-[12px] font-mono truncate max-w-[180px]"
-              style={{ color: 'var(--accent-teal)' }}
+              className="font-mono text-[11.5px] font-medium text-ink-primary truncate max-w-[220px]"
               title={selectedInstance.env_file_path}
             >
               {selectedInstance.name}.env
@@ -107,21 +110,16 @@ export const TitleBar: React.FC<TitleBarProps> = ({
         )}
       </div>
 
-      {/* Right: Engine Badges + Zed utility controls */}
-      <div className="flex items-center gap-1.5">
+      {/* Right: Engines pill + quiet ghost utility controls */}
+      <div className="flex items-center gap-1.5 shrink-0">
         {updateInfo?.update_available && (
           <button
             type="button"
             onClick={onUpdateClick}
             title={`Update ${updateInfo.latest_version} available [u]`}
-            className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium border transition-colors hover:brightness-110"
-            style={{
-              backgroundColor: 'rgba(229, 192, 123, 0.16)',
-              borderColor: 'var(--status-starting)',
-              color: 'var(--status-starting)',
-            }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-accent-soft text-accent border border-accent/40 hover:bg-accent hover:text-accent-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <ArrowUpCircle className="w-3 h-3" />
+            <ArrowUpCircle className="w-3.5 h-3.5" />
             <span>Update {updateInfo.latest_version}</span>
           </button>
         )}
@@ -129,45 +127,20 @@ export const TitleBar: React.FC<TitleBarProps> = ({
         <button
           type="button"
           onClick={onOpenEngineDock}
-          title="Container Engines [e]"
-          className="flex items-center gap-2 px-2 py-1 rounded text-[11px] font-mono border transition-colors hover:brightness-110"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-subtle)',
-          }}
+          title={`Container Engines [e] — Docker: ${engineTooltipLabel(engines.docker)}, Podman: ${engineTooltipLabel(engines.podman)}`}
+          className="inline-flex items-center gap-2.5 px-2.5 py-1 rounded-md text-[11px] font-mono bg-app border border-border-subtle hover:border-border-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <Server className="w-3 h-3" style={{ color: 'var(--text-muted)' }} />
-          <span className="flex items-center gap-1">
-            <span
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ backgroundColor: engineDotColor(engines.docker) }}
-            />
-            <span style={{ color: 'var(--text-secondary)' }}>Docker</span>
-            <span
-              className="font-semibold"
-              style={{ color: engineDotColor(engines.docker) }}
-            >
-              {engineShortLabel(engines.docker)}
-            </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className={`w-1.5 h-1.5 rounded-full ${engineDotClass(engines.docker)}`} />
+            <span className={engineTextClass(engines.docker)}>Docker</span>
           </span>
-          <span style={{ color: 'var(--border-subtle)' }}>|</span>
-          <span className="flex items-center gap-1">
-            <span
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ backgroundColor: engineDotColor(engines.podman) }}
-            />
-            <span style={{ color: 'var(--text-secondary)' }}>Podman</span>
-            <span
-              className="font-semibold"
-              style={{ color: engineDotColor(engines.podman) }}
-            >
-              {engineShortLabel(engines.podman)}
-            </span>
+          <span className="h-3 w-px bg-border-subtle" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5">
+            <span className={`w-1.5 h-1.5 rounded-full ${engineDotClass(engines.podman)}`} />
+            <span className={engineTextClass(engines.podman)}>Podman</span>
           </span>
           {engineBusy && (
-            <span className="ml-1 text-[10px]" style={{ color: 'var(--status-starting)' }}>
-              …
-            </span>
+            <span className="text-[10px] text-accent">…</span>
           )}
         </button>
 
@@ -175,57 +148,41 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           type="button"
           onClick={onOpenPalette}
           title="Command Palette (Ctrl+K)"
-          className="flex items-center gap-1.5 px-2 py-1 rounded text-[11px] border transition-colors hover:brightness-110"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--text-secondary)',
-          }}
+          className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-ink-secondary hover:text-ink-primary bg-app border border-border-subtle hover:border-border-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <Command className="w-3 h-3" style={{ color: 'var(--accent-primary)' }} />
-          <span className="hidden sm:inline">Commands</span>
+          <Command className="w-3 h-3 text-ink-muted" />
+          <span className="hidden sm:inline font-medium">Search</span>
           <span className="kbd">Ctrl+K</span>
         </button>
+
+        <span className="h-4 w-px bg-border-subtle mx-0.5" aria-hidden="true" />
 
         <button
           type="button"
           onClick={onRefresh}
           title="Reload instances & engine health [r]"
-          className="p-1.5 rounded border transition-colors hover:brightness-110"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--text-secondary)',
-          }}
+          aria-label="Reload instances and engine health"
+          className="p-1.5 rounded-md text-ink-secondary hover:text-ink-primary hover:bg-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-accent' : ''}`} />
         </button>
 
         <button
           type="button"
           onClick={onToggleTheme}
-          title={`Switch theme (Current: ${theme === 'zed-dark' ? 'Zed Dark' : 'Night Owl'})`}
-          className="flex items-center gap-1 px-2 py-1 rounded text-[11px] border transition-colors hover:brightness-110"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--text-secondary)',
-          }}
+          title={`Switch to ${isLight ? 'Obsidian Rack (Dark)' : 'Paper Rack (Light)'}`}
+          aria-label={`Switch to ${isLight ? 'dark' : 'light'} theme`}
+          className="p-1.5 rounded-md text-ink-secondary hover:text-ink-primary hover:bg-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <Palette className="w-3 h-3" style={{ color: 'var(--accent-secondary)' }} />
-          <span>{theme === 'zed-dark' ? 'Zed Dark' : 'Night Owl'}</span>
+          {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
         </button>
 
         <button
           type="button"
           onClick={onOpenHelp}
           title="Keyboard Shortcuts & Help [?]"
-          className="p-1.5 rounded border transition-colors hover:brightness-110"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--text-secondary)',
-          }}
+          aria-label="Keyboard shortcuts and help"
+          className="p-1.5 rounded-md text-ink-secondary hover:text-ink-primary hover:bg-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <HelpCircle className="w-3.5 h-3.5" />
         </button>

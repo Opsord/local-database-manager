@@ -17,6 +17,7 @@ import (
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/wailsapp/wails/v2/pkg/options/linux"
 	"github.com/wailsapp/wails/v2/pkg/options/mac"
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -55,7 +56,7 @@ func main() {
 		Height:           760,
 		MinWidth:         960,
 		MinHeight:        620,
-		BackgroundColour: &options.RGBA{R: 24, G: 26, B: 31, A: 255},
+		BackgroundColour: &options.RGBA{R: 13, G: 14, B: 16, A: 255},
 		AssetServer: &assetserver.Options{
 			Assets: frontend.DistFS,
 		},
@@ -78,6 +79,16 @@ func main() {
 		},
 		Mac: &mac.Options{
 			Appearance: mac.NSAppearanceNameDarkAqua,
+			About: &mac.AboutInfo{
+				Title:   "Local Database Manager",
+				Message: "Local PostgreSQL & SQL Server container manager",
+				Icon:    dbmanager.AppIcon,
+			},
+		},
+		Linux: &linux.Options{
+			Icon:             dbmanager.AppIcon,
+			ProgramName:      "db-manager-desktop",
+			WebviewGpuPolicy: linux.WebviewGpuPolicyNever,
 		},
 	})
 	if err != nil {
