@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Check,
   Copy,
@@ -87,6 +87,11 @@ export const InspectorPane: React.FC<InspectorPaneProps> = ({
   const [connectTab, setConnectTab] = useState<ConnectTab>('uri');
   const [showPassword, setShowPassword] = useState(false);
 
+  // Never carry revealed password state over to another instance
+  useEffect(() => {
+    setShowPassword(false);
+  }, [instance?.name]);
+
   const handleCopyToken = (key: string, value: string, label: string) => {
     if (!value || value === '-' || value === '—') return;
     onCopy(value, label);
@@ -136,19 +141,15 @@ export const InspectorPane: React.FC<InspectorPaneProps> = ({
     key: string;
     label: string;
     value: string;
-    accent?: boolean;
     secret?: boolean;
   }> = [
-    { key: 'engine', label: 'Engine', value: `${engineDisplay} ${formatVersionDisplay(instance)}` },
-    { key: 'runtime', label: 'Runtime', value: instance.runtime || 'docker' },
     { key: 'container', label: 'Container', value: instance.container_name || '—' },
     { key: 'database', label: 'Database', value: instance.database || '—' },
-    { key: 'port', label: 'Port', value: String(instance.port), accent: true },
     { key: 'user', label: 'User', value: instance.user || '—' },
+    { key: 'password', label: 'Password', value: instance.password || '—', secret: true },
     { key: 'schema', label: 'Schema', value: instance.schema || '—' },
     { key: 'volume', label: 'Volume', value: instance.volume || '—' },
     { key: 'project', label: 'Project', value: instance.project_name || '—' },
-    { key: 'password', label: 'Password', value: instance.password || '—', secret: true },
   ];
 
   const activeSnippet =
@@ -180,7 +181,8 @@ export const InspectorPane: React.FC<InspectorPaneProps> = ({
           };
 
   return (
-    <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 bg-app">
+    <div className="flex-1 overflow-y-auto px-5 py-4 bg-app">
+      <div className="max-w-5xl space-y-5">
       {/* Instance Header & Action Hierarchy */}
       <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-border-subtle">
         <div className="min-w-0 space-y-1">
@@ -277,7 +279,7 @@ export const InspectorPane: React.FC<InspectorPaneProps> = ({
       {/* Unified Horizontal Telemetry Strip */}
       <section
         aria-label="Live instance telemetry"
-        className="rounded-lg bg-surface border border-border-subtle grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border-subtle overflow-hidden"
+        className="rounded-lg bg-surface border border-border-subtle grid grid-cols-4 divide-x divide-border-subtle overflow-hidden"
       >
         <button
           type="button"
@@ -446,14 +448,20 @@ export const InspectorPane: React.FC<InspectorPaneProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2">
           {metadataFields.map((f, idx) => {
             const isCopied = copiedKey === f.key;
-            const isRightCol = idx % 2 === 1;
-            const isLastRow = idx >= metadataFields.length - 2;
+            const isOddTotal = metadataFields.length % 2 === 1;
+            const isTrailingFullRow = isOddTotal && idx === metadataFields.length - 1;
+            const isRightCol = !isTrailingFullRow && idx % 2 === 1;
+            const isLastRow = isTrailingFullRow || (!isOddTotal && idx >= metadataFields.length - 2);
 
             return (
               <div
                 key={f.key}
                 className={`flex items-center justify-between gap-3 px-3.5 py-2 text-[12px] ${
-                  !isLastRow ? 'border-b border-border-subtle' : 'border-b md:border-b-0 border-border-subtle last:border-b-0'
+                  isTrailingFullRow ? 'md:col-span-2' : ''
+                } ${
+                  !isLastRow
+                    ? 'border-b border-border-subtle'
+                    : 'border-b md:border-b-0 border-border-subtle last:border-b-0'
                 } ${isRightCol ? 'md:border-l md:border-border-subtle' : ''}`}
               >
                 <span className="text-ink-muted font-medium shrink-0 w-24">
@@ -479,9 +487,7 @@ export const InspectorPane: React.FC<InspectorPaneProps> = ({
                     className={`font-mono text-right truncate px-1.5 py-0.5 rounded transition-colors cursor-pointer tabular-nums ${
                       isCopied
                         ? 'bg-status-ready-soft text-status-ready'
-                        : f.accent
-                          ? 'text-accent font-semibold hover:bg-hover'
-                          : 'text-ink-primary hover:bg-hover'
+                        : 'text-ink-primary hover:bg-hover'
                     }`}
                   >
                     {f.secret && !showPassword ? '••••••••' : f.value}
@@ -493,6 +499,7 @@ export const InspectorPane: React.FC<InspectorPaneProps> = ({
           })}
         </div>
       </section>
+      </div>
     </div>
   );
 };

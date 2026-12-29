@@ -7,10 +7,9 @@ import {
   RefreshCw,
   Sun,
 } from 'lucide-react';
-import type { EngineHealth, EnginesHealthDTO, InstanceDTO, ThemeId, UpdateInfoDTO } from '../types';
+import type { EngineHealth, EnginesHealthDTO, ThemeId, UpdateInfoDTO } from '../types';
 
 interface TitleBarProps {
-  selectedInstance: InstanceDTO | null;
   engines: EnginesHealthDTO;
   engineBusy: boolean;
   isRefreshing: boolean;
@@ -52,7 +51,6 @@ function engineTooltipLabel(health: EngineHealth): string {
 }
 
 export const TitleBar: React.FC<TitleBarProps> = ({
-  selectedInstance,
   engines,
   engineBusy,
   isRefreshing,
@@ -70,7 +68,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
 
   return (
     <header className="h-10 shrink-0 flex items-center justify-between px-3 border-b border-border-subtle bg-panel select-none">
-      {/* Left: Brand mark + workspace breadcrumb */}
+      {/* Left: Brand mark + version */}
       <div className="flex items-center gap-2 min-w-0">
         <div className="flex items-center gap-2 shrink-0">
           <img
@@ -83,31 +81,13 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           <span className="text-[13px] font-bold tracking-tight text-ink-primary">
             DBM
           </span>
-          <span className="font-mono text-[10px] text-ink-muted tabular-nums">
+          <span className="hidden sm:inline text-[11.5px] text-ink-muted">
+            Local Database Manager
+          </span>
+          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-app border border-border-subtle text-ink-muted tabular-nums">
             {appVersion}
           </span>
         </div>
-
-        <span className="text-border-strong font-mono text-xs" aria-hidden="true">
-          /
-        </span>
-        <span className="font-mono text-[11.5px] text-ink-muted shrink-0">
-          instances
-        </span>
-
-        {selectedInstance && (
-          <>
-            <span className="text-border-strong font-mono text-xs" aria-hidden="true">
-              /
-            </span>
-            <span
-              className="font-mono text-[11.5px] font-medium text-ink-primary truncate max-w-[220px]"
-              title={selectedInstance.env_file_path}
-            >
-              {selectedInstance.name}.env
-            </span>
-          </>
-        )}
       </div>
 
       {/* Right: Engines pill + quiet ghost utility controls */}
@@ -151,7 +131,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-ink-secondary hover:text-ink-primary bg-app border border-border-subtle hover:border-border-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Command className="w-3 h-3 text-ink-muted" />
-          <span className="hidden sm:inline font-medium">Search</span>
+          <span className="hidden sm:inline font-medium">Commands</span>
           <span className="kbd">Ctrl+K</span>
         </button>
 

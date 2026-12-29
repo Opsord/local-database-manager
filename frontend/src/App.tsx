@@ -1080,7 +1080,6 @@ export default function App() {
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-app text-ink-primary">
       <TitleBar
-        selectedInstance={selectedInstance}
         engines={engines}
         engineBusy={engineBusy}
         isRefreshing={isRefreshing}
@@ -1131,14 +1130,18 @@ export default function App() {
           onToggleInstance={handleToggleInstance}
         />
 
-        {/* Resizable hairline splitter */}
+        {/* Overlaid hairline resize handle on the sidebar border */}
         <div
           onMouseDown={() => {
             resizingRef.current = true;
           }}
           title="Drag to resize sidebar"
-          className="w-1 shrink-0 cursor-col-resize bg-transparent hover:bg-accent/70 transition-colors"
-        />
+          className="relative w-0 shrink-0 z-10 select-none"
+        >
+          <div className="absolute inset-y-0 -left-[3px] w-[6px] cursor-col-resize group flex justify-center">
+            <div className="w-[2px] h-full bg-transparent group-hover:bg-accent transition-colors" />
+          </div>
+        </div>
 
         {/* Right Workspace Column: Inspector + Optional Bottom Dock */}
         <main className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
@@ -1191,28 +1194,6 @@ export default function App() {
               }}
               onClearLines={() => setLogLines([])}
               onClose={closeLogsDock}
-            />
-          )}
-
-          {(dockMode === 'wizard-create' || dockMode === 'wizard-edit') && (
-            <WizardDock
-              key={dockMode === 'wizard-edit' ? `edit-${editTarget?.name}` : 'create'}
-              mode={dockMode === 'wizard-edit' ? 'edit' : 'create'}
-              metadata={metadata}
-              initialInstance={dockMode === 'wizard-edit' ? editTarget : null}
-              onSave={handleWizardSave}
-              onOpenEditor={(name) => handleOpenEditor(name)}
-              onCancel={() => {
-                setDockMode('none');
-                setEditTarget(null);
-                showStatus(
-                  dockMode === 'wizard-edit'
-                    ? 'Instance edit cancelled'
-                    : 'Instance creation cancelled',
-                  false,
-                  2500
-                );
-              }}
             />
           )}
 
@@ -1308,6 +1289,28 @@ export default function App() {
           </span>
         </div>
       </footer>
+
+      {(dockMode === 'wizard-create' || dockMode === 'wizard-edit') && (
+        <WizardDock
+          key={dockMode === 'wizard-edit' ? `edit-${editTarget?.name}` : 'create'}
+          mode={dockMode === 'wizard-edit' ? 'edit' : 'create'}
+          metadata={metadata}
+          initialInstance={dockMode === 'wizard-edit' ? editTarget : null}
+          onSave={handleWizardSave}
+          onOpenEditor={(name) => handleOpenEditor(name)}
+          onCancel={() => {
+            setDockMode('none');
+            setEditTarget(null);
+            showStatus(
+              dockMode === 'wizard-edit'
+                ? 'Instance edit cancelled'
+                : 'Instance creation cancelled',
+              false,
+              2500
+            );
+          }}
+        />
+      )}
 
       {paletteOpen && (
         <CommandPalette

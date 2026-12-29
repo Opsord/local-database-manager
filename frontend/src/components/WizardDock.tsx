@@ -242,9 +242,19 @@ export const WizardDock: React.FC<WizardDockProps> = ({
     'w-full py-1.5 px-2.5 rounded-md text-[12px] font-mono bg-app border border-border-subtle text-ink-primary placeholder:text-ink-muted/70 outline-none focus:border-accent transition-colors';
 
   return (
-    <section className="shrink-0 flex flex-col border-t border-accent/60 bg-surface max-h-[410px]">
-      {/* Header */}
-      <div className="px-4 py-2 border-b border-border-subtle bg-panel flex items-center justify-between gap-3 shrink-0">
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]"
+      onClick={onCancel}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-label={isEdit ? `Edit instance ${initialInstance.name}` : 'New database instance'}
+        className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-lg border border-border-strong bg-surface shadow-2xl overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="px-4 py-2.5 border-b border-border-subtle bg-panel flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-accent shrink-0">
             {isEdit ? 'Edit Instance' : 'New Instance'}
@@ -554,6 +564,7 @@ export const WizardDock: React.FC<WizardDockProps> = ({
           </button>
         </div>
       </form>
-    </section>
+      </section>
+    </div>
   );
 };
