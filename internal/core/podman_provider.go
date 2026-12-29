@@ -20,6 +20,7 @@ import (
 // PodmanProvider implements RuntimeProvider for the Podman runtime engine.
 type PodmanProvider struct {
 	projectRoot           string
+	healthOverride        func(context.Context) EngineHealth
 	mu                    sync.Mutex
 	cgroupMemoryChecked   bool
 	cgroupMemorySupported bool
@@ -37,6 +38,9 @@ func (p *PodmanProvider) Name() string {
 
 // Health checks if Podman is installed and running.
 func (p *PodmanProvider) Health(ctx context.Context) EngineHealth {
+	if p.healthOverride != nil {
+		return p.healthOverride(ctx)
+	}
 	if _, err := exec.LookPath("podman"); err != nil {
 		return EngineNotInstalled
 	}

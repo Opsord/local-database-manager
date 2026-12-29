@@ -144,21 +144,26 @@ func TestWindowsNamedPipeToDOCKERHost(t *testing.T) {
 	}
 }
 
+func newRunnerWithStubHealth(health EngineHealth) *Runner {
+	stub := func(context.Context) EngineHealth { return health }
+	return &Runner{
+		ProjectRoot: "/tmp",
+		providers: map[string]RuntimeProvider{
+			"docker": &DockerProvider{projectRoot: "/tmp", healthOverride: stub},
+			"podman": &PodmanProvider{projectRoot: "/tmp", healthOverride: stub},
+		},
+	}
+}
+
 func TestRunner_StartEngine_AlreadyOnlineIsNoop(t *testing.T) {
 	t.Parallel()
-	// Skip if neither docker nor podman is online on this machine.
-	r := NewRunner("/tmp")
+	r := newRunnerWithStubHealth(EngineOnline)
 	ctx := context.Background()
 	for _, rt := range []string{"docker", "podman"} {
-		if r.CheckEngineHealth(ctx, rt) != EngineOnline {
-			continue
-		}
 		if err := r.StartEngine(ctx, rt); err != nil {
 			t.Fatalf("online %s StartEngine = %v, want nil", rt, err)
 		}
-		return
 	}
-	t.Skip("no online docker/podman to assert no-op")
 }
 
 func TestWaitUntilOnline_TimesOut(t *testing.T) {
@@ -204,12 +209,8 @@ func TestRunner_StopEngine_NotInstalled(t *testing.T) {
 
 func TestWaitUntilOffline_TimesOut(t *testing.T) {
 	t.Parallel()
-	r := NewRunner("/tmp")
-	ctx := context.Background()
-	if r.CheckEngineHealth(ctx, "docker") != EngineOnline {
-		t.Skip("docker not online; cannot test waitUntilOffline timeout")
-	}
-	ctx, cancel := context.WithTimeout(ctx, 50*time.Millisecond)
+	r := newRunnerWithStubHealth(EngineOnline)
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
 	err := r.waitUntilOffline(ctx, "docker")
 	if err == nil {
@@ -222,23 +223,11 @@ func TestWaitUntilOffline_TimesOut(t *testing.T) {
 
 func TestRunner_StopEngine_AlreadyOfflineIsNoop(t *testing.T) {
 	t.Parallel()
-	r := NewRunner("/tmp")
+	r := newRunnerWithStubHealth(EngineOffline)
 	ctx := context.Background()
 	for _, rt := range []string{"docker", "podman"} {
-		if runtime.GOOS == "linux" && rt == "podman" {
-			continue
-		}
-		h := r.CheckEngineHealth(ctx, rt)
-		if h != EngineOffline && h != EngineNotInstalled {
-			continue
-		}
-		if h == EngineNotInstalled {
-			continue
-		}
 		if err := r.StopEngine(ctx, rt); err != nil {
 			t.Fatalf("offline %s StopEngine = %v, want nil", rt, err)
 		}
-		return
 	}
-	t.Skip("no offline docker/podman to assert no-op")
 }

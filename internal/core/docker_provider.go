@@ -15,7 +15,8 @@ import (
 
 // DockerProvider implements RuntimeProvider for the Docker runtime engine.
 type DockerProvider struct {
-	projectRoot string
+	projectRoot    string
+	healthOverride func(context.Context) EngineHealth
 }
 
 // NewDockerProvider creates a new DockerProvider configured for projectRoot.
@@ -30,6 +31,9 @@ func (p *DockerProvider) Name() string {
 
 // Health checks if Docker is installed and running.
 func (p *DockerProvider) Health(ctx context.Context) EngineHealth {
+	if p.healthOverride != nil {
+		return p.healthOverride(ctx)
+	}
 	if _, err := exec.LookPath("docker"); err != nil {
 		return EngineNotInstalled
 	}
