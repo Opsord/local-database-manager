@@ -1078,7 +1078,7 @@ export default function App() {
   ]);
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-app text-ink-primary">
+    <div className="h-full w-full flex flex-col overflow-hidden bg-app text-ink-primary">
       <TitleBar
         engines={engines}
         engineBusy={engineBusy}

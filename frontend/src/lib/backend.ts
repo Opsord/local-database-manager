@@ -10,7 +10,7 @@ import type {
   UpdateProgressEvent,
 } from '../types';
 
-interface WailsServiceBinding {
+export interface WailsServiceBinding {
   GetAppMetadata(): Promise<AppMetadata>;
   ListInstances(): Promise<InstanceDTO[]>;
   GetEnginesHealth(): Promise<EnginesHealthDTO>;
@@ -35,6 +35,18 @@ interface WailsServiceBinding {
   RestartApp(): Promise<void>;
 }
 
+export interface BackendOverride {
+  service: WailsServiceBinding;
+  subscribeLogEvents?: (
+    onLine: (event: LogLineEvent) => void,
+    onClosed: (event: LogClosedEvent) => void
+  ) => () => void;
+  subscribeUpdateEvents?: (
+    onProgress: (event: UpdateProgressEvent) => void
+  ) => () => void;
+  quitApp?: () => void;
+}
+
 interface WailsRuntime {
   EventsOn?(eventName: string, callback: (...data: unknown[]) => void): () => void;
   EventsOff?(eventName: string, ...additionalEventNames: string[]): void;
@@ -52,8 +64,14 @@ declare global {
   }
 }
 
+let activeOverride: BackendOverride | null = null;
+
+export function registerBackendOverride(override: BackendOverride | null): void {
+  activeOverride = override;
+}
+
 function getService(): WailsServiceBinding {
-  const svc = window.go?.desktop?.Service;
+  const svc = window.go?.desktop?.Service ?? activeOverride?.service;
   if (!svc) {
     throw new Error('Wails desktop backend bridge is unavailable.');
   }
@@ -61,7 +79,26 @@ function getService(): WailsServiceBinding {
 }
 
 export function hasDesktopBridge(): boolean {
-  return Boolean(window.go?.desktop?.Service);
+  return Boolean(window.go?.desktop?.Service || activeOverride?.service);
+}
+
+async function copyToBrowserClipboard(text: string): Promise<void> {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  try {
+    document.execCommand('copy');
+  } finally {
+    document.body.removeChild(textarea);
+  }
 }
 
 export const backend = {
@@ -91,17 +128,24 @@ export const backend = {
   startLogStream: (name: string): Promise<void> => getService().StartLogStream(name),
   stopLogStream: (): Promise<void> => getService().StopLogStream(),
   copyText: async (text: string): Promise<void> => {
-    if (hasDesktopBridge()) {
-      return getService().CopyText(text);
+    if (window.go?.desktop?.Service) {
+      return window.go.desktop.Service.CopyText(text);
     }
-    await navigator.clipboard.writeText(text);
+    if (activeOverride?.service) {
+      return activeOverride.service.CopyText(text);
+    }
+    await copyToBrowserClipboard(text);
   },
   openEnvInEditor: (name: string): Promise<void> => getService().OpenEnvInEditor(name),
   checkForUpdates: (): Promise<UpdateInfoDTO> => getService().CheckForUpdates(),
   applyUpdate: (): Promise<void> => getService().ApplyUpdate(),
   restartApp: (): Promise<void> => getService().RestartApp(),
   quitApp: (): void => {
-    window.runtime?.Quit?.();
+    if (window.runtime?.Quit) {
+      window.runtime.Quit();
+      return;
+    }
+    activeOverride?.quitApp?.();
   },
 };
 
@@ -110,42 +154,48 @@ export function subscribeLogEvents(
   onClosed: (event: LogClosedEvent) => void
 ): () => void {
   const rt = window.runtime;
-  if (!rt?.EventsOn) {
-    return () => {};
+  if (rt?.EventsOn) {
+    const offLine = rt.EventsOn('logs:line', (payload: unknown) => {
+      if (payload && typeof payload === 'object') {
+        onLine(payload as LogLineEvent);
+      }
+    });
+    const offClosed = rt.EventsOn('logs:closed', (payload: unknown) => {
+      if (payload && typeof payload === 'object') {
+        onClosed(payload as LogClosedEvent);
+      }
+    });
+    return () => {
+      if (typeof offLine === 'function') offLine();
+      if (typeof offClosed === 'function') offClosed();
+      rt.EventsOff?.('logs:line', 'logs:closed');
+    };
   }
-  const offLine = rt.EventsOn('logs:line', (payload: unknown) => {
-    if (payload && typeof payload === 'object') {
-      onLine(payload as LogLineEvent);
-    }
-  });
-  const offClosed = rt.EventsOn('logs:closed', (payload: unknown) => {
-    if (payload && typeof payload === 'object') {
-      onClosed(payload as LogClosedEvent);
-    }
-  });
-  return () => {
-    if (typeof offLine === 'function') offLine();
-    if (typeof offClosed === 'function') offClosed();
-    rt.EventsOff?.('logs:line', 'logs:closed');
-  };
+  if (activeOverride?.subscribeLogEvents) {
+    return activeOverride.subscribeLogEvents(onLine, onClosed);
+  }
+  return () => {};
 }
 
 export function subscribeUpdateEvents(
   onProgress: (event: UpdateProgressEvent) => void
 ): () => void {
   const rt = window.runtime;
-  if (!rt?.EventsOn) {
-    return () => {};
+  if (rt?.EventsOn) {
+    const offProgress = rt.EventsOn('update:progress', (payload: unknown) => {
+      if (payload && typeof payload === 'object') {
+        onProgress(payload as UpdateProgressEvent);
+      }
+    });
+    return () => {
+      if (typeof offProgress === 'function') offProgress();
+      rt.EventsOff?.('update:progress');
+    };
   }
-  const offProgress = rt.EventsOn('update:progress', (payload: unknown) => {
-    if (payload && typeof payload === 'object') {
-      onProgress(payload as UpdateProgressEvent);
-    }
-  });
-  return () => {
-    if (typeof offProgress === 'function') offProgress();
-    rt.EventsOff?.('update:progress');
-  };
+  if (activeOverride?.subscribeUpdateEvents) {
+    return activeOverride.subscribeUpdateEvents(onProgress);
+  }
+  return () => {};
 }
 
 export function extractErrorMessage(err: unknown): string {

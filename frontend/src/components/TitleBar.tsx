@@ -72,7 +72,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
       <div className="flex items-center gap-2 min-w-0">
         <div className="flex items-center gap-2 shrink-0">
           <img
-            src="/dbm-icon.svg"
+            src={`${import.meta.env.BASE_URL}dbm-icon.svg`}
             alt="DBM"
             width={20}
             height={20}

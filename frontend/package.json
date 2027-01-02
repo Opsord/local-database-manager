@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:demo": "vite --mode demo",
     "build": "tsc --noEmit && vite build && node -e \"import('node:fs').then(fs=>fs.writeFileSync('dist/.keep',''))\"",
+    "build:demo": "tsc --noEmit && vite build --mode demo",
     "preview": "vite preview"
   },
   "dependencies": {

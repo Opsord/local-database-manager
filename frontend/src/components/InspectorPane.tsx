@@ -106,7 +106,7 @@ export const InspectorPane: React.FC<InspectorPaneProps> = ({
       <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-app">
         <div className="p-2.5 rounded-2xl bg-surface border border-border-subtle mb-4">
           <img
-            src="/dbm-icon.svg"
+            src={`${import.meta.env.BASE_URL}dbm-icon.svg`}
             alt="DBM"
             width={44}
             height={44}
